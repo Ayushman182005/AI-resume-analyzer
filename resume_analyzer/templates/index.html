@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ResumeAI — Analyze & Ace Your Interview</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="/static/css/style.css"/>
+</head>
+<body>
+
+<!-- ── HEADER ─────────────────────────────── -->
+<header class="site-header">
+  <div class="header-inner">
+    <div class="logo">
+      <span class="logo-icon">◈</span>
+      <span class="logo-text">Resume<strong>AI</strong></span>
+    </div>
+    <nav class="tab-nav">
+      <button class="tab-btn active" data-tab="upload">01 Upload</button>
+      <button class="tab-btn" data-tab="analyze">02 Analyze</button>
+      <button class="tab-btn" data-tab="interview">03 Interview</button>
+      <button class="tab-btn" data-tab="history">04 History</button>
+    </nav>
+  </div>
+</header>
+
+<main class="main-content">
+
+  <!-- ── HERO ───────────────────────────── -->
+  <section class="hero" id="hero">
+    <div class="hero-bg-text">AI</div>
+    <div class="hero-content">
+      <div class="hero-badge">Powered by NLP + Rule-Based AI</div>
+      <h1 class="hero-title">Analyze Your Resume.<br/><em>Ace Your Interview.</em></h1>
+      <p class="hero-sub">Upload your resume, match it against job descriptions, and practice with AI-generated interview questions — all in one place.</p>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><span class="stat-num">10+</span><span class="stat-label">Skill Categories</span></div>
+      <div class="stat"><span class="stat-num">50+</span><span class="stat-label">Interview Questions</span></div>
+      <div class="stat"><span class="stat-num">100%</span><span class="stat-label">Privacy First</span></div>
+    </div>
+  </section>
+
+  <!-- ══ TAB: UPLOAD ════════════════════════ -->
+  <section class="tab-panel active" id="tab-upload">
+    <div class="panel-header">
+      <span class="panel-num">01</span>
+      <h2>Upload Resume</h2>
+      <p>Supports PDF, DOCX, and TXT files up to 16MB</p>
+    </div>
+
+    <div class="upload-zone" id="uploadZone">
+      <div class="upload-icon">⬆</div>
+      <p class="upload-title">Drag & Drop your resume here</p>
+      <p class="upload-sub">or click to browse files</p>
+      <input type="file" id="resumeFile" accept=".pdf,.docx,.txt" hidden/>
+      <button class="btn btn-outline" onclick="document.getElementById('resumeFile').click()">Browse File</button>
+    </div>
+
+    <div class="file-info hidden" id="fileInfo">
+      <div class="file-chip">
+        <span class="file-icon">📄</span>
+        <span id="fileName">resume.pdf</span>
+        <button class="remove-btn" onclick="clearFile()">✕</button>
+      </div>
+    </div>
+
+    <button class="btn btn-primary btn-lg" id="uploadBtn" onclick="uploadResume()" disabled>
+      <span class="btn-loader hidden" id="uploadLoader"></span>
+      Analyze Resume →
+    </button>
+
+    <!-- Parsed Results -->
+    <div class="results-card hidden" id="uploadResults">
+      <div class="results-header">
+        <h3>Resume Parsed Successfully</h3>
+        <div class="score-badge" id="completenessScore">—</div>
+      </div>
+
+      <div class="results-grid">
+        <div class="result-block">
+          <h4>Contact Info</h4>
+          <ul id="contactList" class="info-list"></ul>
+        </div>
+        <div class="result-block">
+          <h4>Education</h4>
+          <p id="educationLevel" class="highlight-val">—</p>
+          <p id="experienceYears" class="muted-val">0 yrs experience</p>
+        </div>
+        <div class="result-block">
+          <h4>Sections Found</h4>
+          <div id="sectionTags" class="tag-group"></div>
+        </div>
+        <div class="result-block full-width">
+          <h4>Skills Detected</h4>
+          <div id="skillsGrid" class="skills-grid"></div>
+        </div>
+      </div>
+
+      <div class="action-strip">
+        <button class="btn btn-accent" onclick="goToTab('analyze')">Analyze Against Job →</button>
+        <button class="btn btn-outline" onclick="goToTab('interview')">Start Interview Prep →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ TAB: ANALYZE ═══════════════════════ -->
+  <section class="tab-panel" id="tab-analyze">
+    <div class="panel-header">
+      <span class="panel-num">02</span>
+      <h2>Job Match Analysis</h2>
+      <p>Paste a job description to see how well your resume matches</p>
+    </div>
+
+    <div class="form-block">
+      <label class="field-label">Job Description</label>
+      <textarea id="jobDescription" class="field-textarea" rows="8"
+        placeholder="Paste the full job description here — requirements, responsibilities, qualifications…"></textarea>
+    </div>
+
+    <button class="btn btn-primary btn-lg" onclick="analyzeResume()">
+      <span class="btn-loader hidden" id="analyzeLoader"></span>
+      Run Analysis →
+    </button>
+
+    <div class="results-card hidden" id="analyzeResults">
+      <div class="match-hero">
+        <div class="match-ring">
+          <svg viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="50" class="ring-bg"/>
+            <circle cx="60" cy="60" r="50" class="ring-fill" id="matchRingFill" stroke-dasharray="0 314"/>
+          </svg>
+          <div class="match-center">
+            <span class="match-pct" id="matchPct">0%</span>
+            <span class="match-label">Match</span>
+          </div>
+        </div>
+        <div class="match-verdict" id="matchVerdict"></div>
+      </div>
+
+      <div class="two-col">
+        <div class="analysis-col">
+          <h4 class="col-head strength">✓ Strengths</h4>
+          <ul id="strengthsList" class="check-list"></ul>
+        </div>
+        <div class="analysis-col">
+          <h4 class="col-head weakness">✗ Weaknesses</h4>
+          <ul id="weaknessesList" class="check-list"></ul>
+        </div>
+      </div>
+
+      <div class="keywords-section">
+        <div class="kw-block">
+          <h4>Keywords Matched <span class="kw-count" id="matchedCount">0</span></h4>
+          <div id="matchedKeywords" class="tag-group matched"></div>
+        </div>
+        <div class="kw-block">
+          <h4>Keywords Missing <span class="kw-count missing" id="missingCount">0</span></h4>
+          <div id="missingKeywords" class="tag-group missing"></div>
+        </div>
+      </div>
+
+      <div class="recs-section">
+        <h4>Recommendations</h4>
+        <ul id="recsList" class="rec-list"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ TAB: INTERVIEW ═════════════════════ -->
+  <section class="tab-panel" id="tab-interview">
+    <div class="panel-header">
+      <span class="panel-num">03</span>
+      <h2>Interview Practice</h2>
+      <p>AI-generated questions tailored to your resume and target role</p>
+    </div>
+
+    <!-- Setup -->
+    <div id="interviewSetup">
+      <div class="form-block">
+        <label class="field-label">Target Job Role</label>
+        <input type="text" id="jobRole" class="field-input" placeholder="e.g. Senior Python Developer, Data Scientist, ML Engineer"/>
+      </div>
+      <button class="btn btn-primary btn-lg" onclick="generateQuestions()">
+        <span class="btn-loader hidden" id="questionsLoader"></span>
+        Generate Questions →
+      </button>
+    </div>
+
+    <!-- Q&A Panel -->
+    <div class="interview-panel hidden" id="interviewPanel">
+      <div class="interview-progress">
+        <span id="progressText">Question 1 of 0</span>
+        <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+      </div>
+
+      <div class="question-card" id="questionCard">
+        <div class="q-category" id="qCategory">Behavioral</div>
+        <p class="q-text" id="qText">Loading question…</p>
+      </div>
+
+      <div class="answer-block">
+        <label class="field-label">Your Answer</label>
+        <textarea id="answerText" class="field-textarea" rows="6" placeholder="Type your answer here. Aim for 80–150 words using the STAR method…"></textarea>
+        <div class="answer-meta">
+          <span class="word-counter" id="wordCounter">0 words</span>
+          <span class="target-words">Target: 80–150 words</span>
+        </div>
+      </div>
+
+      <div class="live-feedback hidden" id="liveFeedback">
+        <div class="feedback-score">
+          <span class="fb-label">Score</span>
+          <span class="fb-val" id="fbScore">—</span>
+          <span class="fb-grade" id="fbGrade">—</span>
+        </div>
+        <p id="fbText">—</p>
+      </div>
+
+      <div class="nav-btns">
+        <button class="btn btn-outline" onclick="prevQuestion()" id="prevBtn" disabled>← Prev</button>
+        <button class="btn btn-accent" onclick="evaluateCurrentAnswer()">Evaluate Answer</button>
+        <button class="btn btn-primary" onclick="nextQuestion()" id="nextBtn">Next →</button>
+      </div>
+
+      <button class="btn btn-success btn-lg" onclick="submitInterview()" id="submitInterviewBtn" style="margin-top:1.5rem;display:none;">
+        Submit & Get Full Report →
+      </button>
+    </div>
+
+    <!-- Final Results -->
+    <div class="interview-results hidden" id="interviewResults">
+      <div class="final-score-banner">
+        <div class="final-score-circle" id="finalScoreCircle">—</div>
+        <div>
+          <h3 id="finalScoreTitle">Interview Complete</h3>
+          <p id="finalScoreSub">Here's your detailed performance report</p>
+        </div>
+      </div>
+      <div id="perQuestionResults" class="per-q-list"></div>
+      <button class="btn btn-outline btn-lg" onclick="resetInterview()">Try Again →</button>
+    </div>
+  </section>
+
+  <!-- ══ TAB: HISTORY ═══════════════════════ -->
+  <section class="tab-panel" id="tab-history">
+    <div class="panel-header">
+      <span class="panel-num">04</span>
+      <h2>Upload History</h2>
+      <p>Previously analyzed resumes</p>
+    </div>
+    <div id="historyList" class="history-list">
+      <div class="empty-state">Loading history…</div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <p>ResumeAI · Built with Python, Flask, NLP · <a href="#">View on GitHub</a></p>
+</footer>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script src="/static/js/app.js"></script>
+</body>
+</html>
